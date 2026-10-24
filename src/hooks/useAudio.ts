@@ -8,7 +8,7 @@ export function useAudio(src: string, volume = 0.35) {
     const audio = new Audio(src)
     audio.loop = true
     audio.volume = volume
-    audio.preload = 'none'
+    audio.preload = 'auto'
     ref.current = audio
     return () => {
       audio.pause()

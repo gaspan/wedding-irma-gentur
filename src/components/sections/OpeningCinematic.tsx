@@ -27,12 +27,6 @@ export function OpeningCinematic({ active, onDone }: { active: boolean; onDone: 
 
   return (
     <>
-      {/* Preload images to prevent delay on click */}
-      <div style={{ display: 'none' }} aria-hidden="true">
-        <img src={`${import.meta.env.BASE_URL}castle_bg.webp`} alt="" />
-        <img src={`${import.meta.env.BASE_URL}sakura_left.webp`} alt="" />
-        <img src={`${import.meta.env.BASE_URL}sakura_right.webp`} alt="" />
-      </div>
 
       <AnimatePresence>
         {active && (

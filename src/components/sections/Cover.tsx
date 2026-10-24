@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { couple, coverPhoto, events } from '../../config/wedding'
+import { couple, coverPhoto, events, music } from '../../config/wedding'
 import { useGuestName } from '../../hooks/useGuestName'
+import { usePreloader } from '../../hooks/usePreloader'
 import { asset } from '../../lib/utils'
 import { Grain, Petals, SoftBloom } from '../ui/Effects'
 
@@ -11,6 +12,18 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
   const guest = useGuestName()
   const [broken, setBroken] = useState(false)
   const showPhoto = Boolean(coverPhoto) && !broken
+
+  // Preload all critical cinematic assets while the cover is displayed
+  const criticalAssets = useMemo(
+    () => [
+      { src: asset('castle_bg.webp'), type: 'image' as const },
+      { src: asset('sakura_left.webp'), type: 'image' as const },
+      { src: asset('sakura_right.webp'), type: 'image' as const },
+      { src: asset(music.src), type: 'audio' as const },
+    ],
+    [],
+  )
+  const { ready, progress } = usePreloader(criticalAssets)
 
   return (
     <AnimatePresence>
@@ -30,7 +43,7 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
               transition={{ duration: 0.8 }}
               className="font-body text-[0.66rem] font-semibold uppercase tracking-[0.5em] text-gold-deep"
             >
-              Walimatul ‘Urs
+              Walimatul 'Urs
             </motion.p>
 
             <motion.div
@@ -91,17 +104,44 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
               </div>
 
               <button
-                onClick={onOpen}
-                className="btn-fluid mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-ink px-10 py-4 font-body text-[0.82rem] font-semibold uppercase tracking-[0.22em] text-ivory shadow-[0_18px_40px_-16px_rgb(44_44_44/0.5)] hover:bg-sage-deep hover:shadow-[0_18px_44px_-14px_rgb(95_115_81/0.6)] active:scale-[0.98]"
+                onClick={ready ? onOpen : undefined}
+                disabled={!ready}
+                className="btn-fluid mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-ink px-10 py-4 font-body text-[0.82rem] font-semibold uppercase tracking-[0.22em] text-ivory shadow-[0_18px_40px_-16px_rgb(44_44_44/0.5)] hover:bg-sage-deep hover:shadow-[0_18px_44px_-14px_rgb(95_115_81/0.6)] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
               >
-                <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <rect x="3" y="5" width="18" height="14" rx="4" />
-                  <path d="M3 9l9 6 9-6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Buka Undangan
+                {ready ? (
+                  <>
+                    <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.6">
+                      <rect x="3" y="5" width="18" height="14" rx="4" />
+                      <path d="M3 9l9 6 9-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    Buka Undangan
+                  </>
+                ) : (
+                  <>
+                    {/* Animated spinner */}
+                    <svg className="h-4.5 w-4.5 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Memuat… {progress}%
+                  </>
+                )}
               </button>
+
+              {/* Loading progress bar (below button) */}
+              {!ready && (
+                <div className="relative mx-auto mt-3 h-[2px] w-3/4 overflow-hidden rounded-full bg-ink/10">
+                  <motion.div
+                    className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-gold-light via-gold to-gold-deep"
+                    initial={{ width: '0%' }}
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.4, ease: 'easeOut' }}
+                  />
+                </div>
+              )}
+
               <p className="mt-4 font-body text-[0.72rem] tracking-wide text-muted">
-                Ketuk untuk membuka • musik akan diputar
+                {ready ? 'Ketuk untuk membuka • musik akan diputar' : 'Menyiapkan undangan Anda…'}
               </p>
             </motion.div>
           </div>
