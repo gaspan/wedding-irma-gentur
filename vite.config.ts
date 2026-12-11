@@ -4,13 +4,13 @@ import tailwindcss from '@tailwindcss/vite'
 
 const PRODUCTION_CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",
   "media-src 'self'",
   "frame-src https://www.google.com https://maps.google.com",
-  "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://ipapi.co",
+  "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://ipapi.co https://cloudflareinsights.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
