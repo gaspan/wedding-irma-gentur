@@ -19,6 +19,12 @@ export interface GuestbookInput {
   location?: string
 }
 
+export interface BankAccount {
+  bank: string
+  number: string
+  holder: string
+}
+
 export interface EventDetail {
   key: string
   label: string

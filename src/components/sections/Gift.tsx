@@ -1,9 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { gift } from '../../config/wedding'
-import { asset } from '../../lib/utils'
-import { copyText } from '../../lib/utils'
+import { asset, copyText } from '../../lib/utils'
 import { EnvelopeIllustration } from '../illustrations'
-import { Grain, Toast } from '../ui/Effects'
+import { Grain, SoftBloom, Toast } from '../ui/Effects'
 import { Reveal, Section, SectionTitle } from '../ui'
 
 function BankCard({
@@ -45,24 +44,30 @@ function BankCard({
 export function Gift() {
   const [toast, setToast] = useState<string | null>(null)
   const [broken, setBroken] = useState(false)
+  const toastTimer = useRef(0)
   const qrSrc = asset(gift.qrisImage)
 
   const notify = (msg: string) => {
     setToast(msg)
-    window.clearTimeout((notify as unknown as { t?: number }).t)
-    ;(notify as unknown as { t?: number }).t = window.setTimeout(() => setToast(null), 2200)
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(null), 2200)
   }
 
   return (
     <Section id="gift" className="bg-cream-deep/50">
+      <SoftBloom />
       <Grain opacity={0.04} />
       <Reveal>
         <SectionTitle overline="Tanda Kasih" title="Wedding Gift" desc={gift.note} />
       </Reveal>
 
       <Reveal delay={0.08}>
-        <div className="glass mx-auto mt-10 max-w-sm rounded-[2rem] p-5 text-center">
-          <div className="overflow-hidden rounded-[1.5rem] bg-white p-4">
+        <div className="glass-strong relative mx-auto mt-10 max-w-sm rounded-[2.2rem] p-6 text-center sm:p-7">
+          <div className="mb-4 flex items-center justify-center gap-2 text-gold-deep/75">
+            <EnvelopeIllustration className="h-6 w-auto" />
+          </div>
+
+          <div className="overflow-hidden rounded-[1.5rem] border border-gold/20 bg-white p-4 shadow-[0_12px_32px_-20px_rgb(140_115_64/0.35)]">
             {broken ? (
               <p className="px-4 py-10 font-body text-[0.82rem] text-muted">
                 QRIS belum tersedia. Letakkan file di <code>public/{gift.qrisImage}</code>
@@ -77,12 +82,28 @@ export function Gift() {
               />
             )}
           </div>
-          <p className="mt-4 font-body text-[0.68rem] font-semibold uppercase tracking-[0.26em] text-gold-deep">
+
+          <p className="mt-5 font-body text-[0.68rem] font-bold uppercase tracking-[0.26em] text-gold-deep">
             {gift.qrisLabel}
           </p>
-          <p className="mt-1 font-body text-[0.8rem] font-light text-muted">
-            Pindai dengan m-Banking / e-Wallet apa pun
+          <p className="mt-1.5 font-body text-[0.82rem] font-light leading-relaxed text-muted">
+            Pindai atau simpan gambar melalui m-Banking &amp; e-Wallet apa pun
           </p>
+
+          {!broken && (
+            <a
+              href={qrSrc}
+              download="QRIS-Irma-Gentur.png"
+              onClick={() => notify('QRIS disimpan')}
+              className="btn-fluid mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-ink px-6 py-3.5 font-body text-[0.74rem] font-semibold uppercase tracking-[0.16em] text-ivory hover:bg-sage-deep active:scale-[0.98]"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Simpan QRIS
+            </a>
+          )}
         </div>
       </Reveal>
 

@@ -1,4 +1,4 @@
-import type { EventDetail } from '../types'
+import type { BankAccount, EventDetail } from '../types'
 
 /**
  * PUSAT DATA UNDANGAN
@@ -66,11 +66,8 @@ export const gift = {
   qrisImage: 'qris/qris-irma-gentur.png', // [GANTI] tanpa slash di depan
   qrisLabel: 'QRIS — Irma & Gentur',
   note: 'Kehadiran dan doa Anda adalah hadiah terindah bagi kami. Namun jika ingin memberi tanda kasih, silakan pindai QRIS berikut.',
-  /** Rekening untuk transfer langsung — kosongkan [] jika tidak diperlukan. [GANTI] */
-  banks: [
-    { bank: 'BRI', number: '000000000000000', holder: 'IRMA SRI WAHYUNI' }, // [GANTI]
-    { bank: 'BCA', number: '0000000000', holder: 'GENTUR ARIYADI SIDDIQ' }, // [GANTI]
-  ],
+  /** Rekening untuk transfer langsung — kosongkan [] jika cukup QRIS saja. */
+  banks: [] as BankAccount[],
 }
 
 /** Foto cover (opsional). Taruh di public/ — kosongkan '' untuk tampilan ornamen bawaan. [GANTI] */
