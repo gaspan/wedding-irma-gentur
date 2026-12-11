@@ -26,13 +26,13 @@ export const couple = {
 } as const
 
 /** Tanggal acara utama untuk countdown & Save the Date (WIB / UTC+7) */
-export const mainDate = new Date('2027-06-12T08:00:00+07:00') // [GANTI]
+export const mainDate = new Date('2027-06-03T08:00:00+07:00') // [GANTI]
 
 export const events: EventDetail[] = [
   {
     key: 'akad',
     label: 'Akad Nikah',
-    date: 'Sabtu, 12 Juni 2027', // [GANTI]
+    date: 'Kamis, 3 Juni 2027', // [GANTI]
     timeStart: '08:00',
     timeEnd: '10:00',
     venue: 'Hotel Mandiri', // [GANTI]
@@ -43,7 +43,7 @@ export const events: EventDetail[] = [
   {
     key: 'resepsi',
     label: 'Resepsi',
-    date: 'Sabtu, 12 Juni 2027', // [GANTI]
+    date: 'Kamis, 3 Juni 2027', // [GANTI]
     timeStart: '11:00',
     timeEnd: '14:00',
     venue: 'Hotel Mandiri', // [GANTI]

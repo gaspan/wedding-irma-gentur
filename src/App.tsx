@@ -49,7 +49,7 @@ export default function App() {
 
       <main aria-hidden={!open} className="bg-ivory text-ink">
         <Hero />
-        <Ticker items={[`IRMA & GENTUR`, `12 JUNI 2027`, `WALIMATUL ‘URS`, `UNDANGAN PERNIKAHAN`]} />
+        <Ticker items={[`IRMA & GENTUR`, `3 JUNI 2027`, `WALIMATUL ‘URS`, `UNDANGAN PERNIKAHAN`]} />
         <QuranVerse />
         <OrganicDivider />
         <Couple />
