@@ -12,6 +12,7 @@ export interface GuestbookInput {
   nama: string
   kehadiran: Kehadiran
   ucapan: string
+  website?: string
   ip?: string
   userAgent?: string
   deviceInfo?: string

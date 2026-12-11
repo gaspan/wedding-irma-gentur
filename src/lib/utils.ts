@@ -13,6 +13,7 @@ export function downloadIcs(opts: {
   const { title, description, location, start, durationHours = 2 } = opts
   const end = new Date(start.getTime() + durationHours * 3600_000)
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+  const cleanIcs = (s: string) => s.replace(/[\r\n]+/g, ' ').trim()
 
   const ics = [
     'BEGIN:VCALENDAR',
@@ -23,9 +24,9 @@ export function downloadIcs(opts: {
     `DTSTAMP:${fmt(new Date())}`,
     `DTSTART:${fmt(start)}`,
     `DTEND:${fmt(end)}`,
-    `SUMMARY:${title}`,
-    `DESCRIPTION:${description}`,
-    `LOCATION:${location}`,
+    `SUMMARY:${cleanIcs(title)}`,
+    `DESCRIPTION:${cleanIcs(description)}`,
+    `LOCATION:${cleanIcs(location)}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n')
@@ -80,7 +81,7 @@ export async function copyText(text: string) {
 
 export function shareWhatsApp(text: string, url: string) {
   const msg = encodeURIComponent(`${text}\n\n${url}`)
-  window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener')
+  window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener,noreferrer')
 }
 
 /** Resolusi path aset agar tetap benar di GitHub Pages subfolder */

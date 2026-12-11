@@ -43,6 +43,7 @@ export function Wishes() {
   const [name, setName] = useState(guest ?? '')
   const [message, setMessage] = useState('')
   const [attendance, setAttendance] = useState<Kehadiran>('Hadir')
+  const [website, setWebsite] = useState('')
   const [visible, setVisible] = useState(6)
   const [toast, setToast] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -66,6 +67,7 @@ export function Wishes() {
       nama: name.trim().slice(0, 50),
       kehadiran: attendance,
       ucapan: message.trim().slice(0, 500),
+      website,
     })
     if (ok) {
       setMessage('')
@@ -88,7 +90,19 @@ export function Wishes() {
       </Reveal>
 
       <Reveal delay={0.08}>
-        <form onSubmit={onSubmit} className="glass mx-auto mt-10 max-w-lg rounded-[2rem] p-6 sm:p-8">
+        <form onSubmit={onSubmit} className="glass relative mx-auto mt-10 max-w-lg rounded-[2rem] p-6 sm:p-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0">
+            <label htmlFor="wish-website">Website</label>
+            <input
+              id="wish-website"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
           <label htmlFor="wish-nama" className="mb-2 block font-body text-[0.66rem] font-bold uppercase tracking-[0.26em] text-muted">
             Nama Tamu
           </label>

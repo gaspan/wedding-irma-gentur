@@ -8,8 +8,10 @@ export function useGuestName() {
   return useMemo(() => {
     const raw = new URLSearchParams(window.location.search).get('to')
     if (!raw) return null
+    if (/https?:\/\/|www\.|wa\.me\//i.test(raw)) return null
     const clean = raw
-      .replace(/[<>{}[\]\\/]/g, '')
+      .replace(/[^\p{L}\p{N}\s.,'&()-]/gu, '')
+      .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 60)
     return clean.length ? clean : null

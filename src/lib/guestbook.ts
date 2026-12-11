@@ -5,6 +5,7 @@ export const GUESTBOOK_URL =
   'https://script.google.com/macros/s/AKfycbwz4O7v0G-ZKpqaf8acsxai3hBD69m7ThJk8uDktSm8yP11CkVN538SSs8JCUne1g8P/exec'
 
 const TIMEOUT_MS = 15000
+const VALID_KEHADIRAN: ReadonlySet<string> = new Set<Kehadiran>(['Hadir', 'Tidak Hadir', 'Ragu-ragu'])
 
 function withTimeout() {
   const c = new AbortController()
@@ -12,8 +13,16 @@ function withTimeout() {
   return { signal: c.signal, done: () => window.clearTimeout(t) }
 }
 
-function clean(v: unknown, max: number) {
-  return String(v ?? '').trim().slice(0, max)
+function stripUnsafe(s: string, allowNewlines = false) {
+  const noZeroWidth = s.replace(/[\u200B-\u200D\uFEFF]/g, '')
+  return noZeroWidth.replace(/\p{Cc}/gu, (ch) => {
+    if (allowNewlines && (ch === '\n' || ch === '\r' || ch === '\t')) return ch
+    return allowNewlines ? '' : ' '
+  })
+}
+
+function clean(v: unknown, max: number, allowNewlines = false) {
+  return stripUnsafe(String(v ?? ''), allowNewlines).trim().slice(0, max)
 }
 
 function normalizeKehadiran(v: unknown): string {
@@ -34,7 +43,7 @@ function isHiddenRow(r: Record<string, unknown>): boolean {
 function normalizeEntry(r: Record<string, unknown>): GuestbookEntry | null {
   if (isHiddenRow(r)) return null
   const nama = clean(r.nama ?? r.name, 50)
-  const ucapan = clean(r.ucapan ?? r.message, 500)
+  const ucapan = clean(r.ucapan ?? r.message, 500, true)
   if (!nama || !ucapan) return null
   return {
     timestamp: clean(r.timestamp ?? r.created_at ?? new Date().toISOString(), 40),
@@ -125,15 +134,20 @@ async function getLocation(ip: string) {
 }
 
 export async function postGuestbook(input: GuestbookInput): Promise<GuestbookEntry> {
-  const nama = input.nama.trim().slice(0, 50)
-  const ucapan = input.ucapan.trim().slice(0, 500)
-  if (!nama || !ucapan) throw new Error('validation')
+  if (input.website && input.website.trim().length > 0) {
+    throw new Error('Permintaan ditolak oleh filter keamanan.')
+  }
+  const nama = clean(input.nama, 50)
+  const ucapan = clean(input.ucapan, 500, true)
+  if (!nama || !ucapan || !VALID_KEHADIRAN.has(input.kehadiran)) {
+    throw new Error('validation')
+  }
 
   // Resolve all async data BEFORE building payload
   const resolvedIp = input.ip ?? (await getPublicIp())
-  const resolvedUserAgent = (input.userAgent ?? navigator.userAgent ?? '').slice(0, 300)
-  const resolvedDeviceInfo = input.deviceInfo ?? detectDevice()
-  const resolvedLocation = input.location ?? (await getLocation(resolvedIp))
+  const resolvedUserAgent = clean(input.userAgent ?? navigator.userAgent ?? '', 300)
+  const resolvedDeviceInfo = clean(input.deviceInfo ?? detectDevice(), 40)
+  const resolvedLocation = clean(input.location ?? (await getLocation(resolvedIp)), 100)
 
   const payload = {
     nama,
