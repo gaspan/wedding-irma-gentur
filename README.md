@@ -86,14 +86,14 @@ VITE_SUPABASE_ANON_KEY=eyJhbGci...
 ### 4. Deploy ke GitHub Pages
 
 1. Buat repository di GitHub, lalu push project ini
-2. Sesuaikan `REPO_NAME` di **`vite.config.ts`** dengan nama repository Anda
+2. Pastikan `base` di **`vite.config.ts`** sesuai (`'/'` untuk custom domain, atau `'/nama-repo/'` untuk subpath GitHub Pages)
 3. Buka **Settings → Secrets and variables → Actions**, tambahkan dua secret:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
-4. Buka **Settings → Pages**, ubah *Source* menjadi **GitHub Actions**
+4. Buka **Settings → Pages**, ubah *Source* menjadi **GitHub Actions** (dan pasang custom domain jika menggunakan domain sendiri)
 5. Push ke branch `main` — deploy berjalan otomatis
 
-Hasil akhir: `https://<username>.github.io/<nama-repo>/`
+Hasil akhir: `https://walimahirmagentur.web.id/`
 
 ---
 
@@ -102,7 +102,7 @@ Hasil akhir: `https://<username>.github.io/<nama-repo>/`
 Tambahkan nama tamu pada URL agar muncul di cover:
 
 ```
-https://gaspan.github.io/wedding-irma-gentur/?to=Budi+Santoso
+https://walimahirmagentur.web.id/?to=Budi+Santoso
 ```
 
 Spasi ditulis sebagai `+` atau `%20`.

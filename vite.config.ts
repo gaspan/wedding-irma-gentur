@@ -2,11 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// Ganti sesuai nama repo GitHub. Untuk domain custom / user-site, pakai '/'.
-const REPO_NAME = 'wedding-irma-gentur'
-
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? `/${REPO_NAME}/` : '/',
+// Untuk domain custom (walimahirmagentur.web.id) / user-site, pakai '/'.
+export default defineConfig({
+  base: '/',
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
@@ -18,4 +16,4 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}))
+})

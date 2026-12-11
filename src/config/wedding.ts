@@ -86,7 +86,7 @@ export const meta = {
   description:
     'Dengan penuh rasa syukur, kami mengundang Anda untuk menghadiri hari bahagia pernikahan Irma Sri Wahyuni & Gentur Ariyadi Siddiq.',
   /** URL final setelah deploy, untuk preview link WhatsApp. [GANTI] */
-  siteUrl: 'https://gaspan.github.io/wedding-irma-gentur/',
+  siteUrl: 'https://walimahirmagentur.web.id/',
 }
 
 export const hashtag = '#IrmaGenturBersatu' // [GANTI] opsional
