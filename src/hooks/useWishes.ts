@@ -4,6 +4,7 @@ import type { GuestbookEntry, GuestbookInput } from '../types'
 
 const COOLDOWN_KEY = 'guestbook_last_submit'
 const COOLDOWN_MS = 60_000
+const RELOAD_COOLDOWN_MS = 5_000
 
 function readLock() {
   try {
@@ -25,22 +26,29 @@ function cooldownLeft() {
   return Math.max(0, Math.ceil((COOLDOWN_MS - (Date.now() - readLock())) / 1000))
 }
 
-export function useWishes() {
+export function useWishes({ enabled = true }: { enabled?: boolean } = {}) {
   const [wishes, setWishes] = useState<GuestbookEntry[]>([])
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
   const mounted = useRef(true)
+  const hasAutoLoaded = useRef(false)
+  const lastReloadAt = useRef(0)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (bypassBrowserCache = false) => {
     setLoading(true)
     setError(null)
     try {
-      const data = await fetchGuestbook()
+      const data = await fetchGuestbook(bypassBrowserCache)
       if (mounted.current) setWishes(data)
-    } catch {
-      if (mounted.current) setError('Gagal memuat ucapan. Periksa koneksi lalu coba lagi.')
+    } catch (e) {
+      if (!mounted.current) return
+      if (e instanceof Error && e.message && !/^HTTP \d+$/.test(e.message)) {
+        setError(e.message.slice(0, 140))
+      } else {
+        setError('Gagal memuat ucapan. Periksa koneksi lalu coba lagi.')
+      }
     } finally {
       if (mounted.current) setLoading(false)
     }
@@ -49,11 +57,23 @@ export function useWishes() {
   useEffect(() => {
     mounted.current = true
     setCooldown(cooldownLeft())
-    load()
     return () => {
       mounted.current = false
     }
-  }, [load])
+  }, [])
+
+  useEffect(() => {
+    if (!enabled || hasAutoLoaded.current) return
+    hasAutoLoaded.current = true
+    void load(false)
+  }, [enabled, load])
+
+  const reload = useCallback(() => {
+    const now = Date.now()
+    if (loading || now - lastReloadAt.current < RELOAD_COOLDOWN_MS) return
+    lastReloadAt.current = now
+    void load(true)
+  }, [load, loading])
 
   const cooling = cooldown > 0
 
@@ -101,5 +121,5 @@ export function useWishes() {
     }
   }, [])
 
-  return { wishes, loading, submitting, error, submit, reload: load, cooldown }
+  return { wishes, loading, submitting, error, submit, reload, cooldown }
 }

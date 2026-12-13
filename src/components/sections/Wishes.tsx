@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
 import { useWishes } from '../../hooks/useWishes'
 import { useGuestName } from '../../hooks/useGuestName'
@@ -37,9 +37,13 @@ function Skeleton() {
   )
 }
 
-export function Wishes() {
+export function Wishes({ enabled = true }: { enabled?: boolean }) {
   const guest = useGuestName()
-  const { wishes, loading, submitting, error, submit, reload, cooldown } = useWishes()
+  const [shouldLoad, setShouldLoad] = useState(false)
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const { wishes, loading, submitting, error, submit, reload, cooldown } = useWishes({
+    enabled: shouldLoad,
+  })
   const [name, setName] = useState(guest ?? '')
   const [message, setMessage] = useState('')
   const [attendance, setAttendance] = useState<Kehadiran>('Hadir')
@@ -48,6 +52,30 @@ export function Wishes() {
   const [toast, setToast] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const toastTimer = useRef(0)
+
+  useEffect(() => {
+    if (!enabled || shouldLoad) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoad(true)
+      return
+    }
+    const target = sectionRef.current
+    if (!target) {
+      setShouldLoad(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '500px 0px' },
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [enabled, shouldLoad])
 
   const notify = (msg: string) => {
     setToast(msg)
@@ -80,6 +108,7 @@ export function Wishes() {
 
   return (
     <Section id="ucapan" className="bg-ivory">
+      <div ref={sectionRef}>
       <Grain opacity={0.04} />
       <Reveal>
         <SectionTitle
@@ -181,7 +210,7 @@ export function Wishes() {
       </Reveal>
 
       <div className="mx-auto mt-10 max-w-lg">
-        {loading ? (
+        {loading || (!shouldLoad && wishes.length === 0 && !error) ? (
           <Skeleton />
         ) : error && wishes.length === 0 ? (
           <div className="text-center">
@@ -243,6 +272,7 @@ export function Wishes() {
       </div>
 
       <Toast message={toast} />
+      </div>
     </Section>
   )
 }

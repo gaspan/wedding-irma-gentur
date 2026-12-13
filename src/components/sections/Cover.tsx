@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { couple, coverPhoto, events, music } from '../../config/wedding'
+import { couple, coverPhoto, events } from '../../config/wedding'
 import { useGuestName } from '../../hooks/useGuestName'
 import { usePreloader } from '../../hooks/usePreloader'
 import { asset } from '../../lib/utils'
@@ -13,13 +13,12 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
   const [broken, setBroken] = useState(false)
   const showPhoto = Boolean(coverPhoto) && !broken
 
-  // Preload all critical cinematic assets while the cover is displayed
+  // Preload only lightweight cinematic WebP assets while the cover is displayed (~480 KB)
   const criticalAssets = useMemo(
     () => [
       { src: asset('castle_bg.webp'), type: 'image' as const },
       { src: asset('sakura_left.webp'), type: 'image' as const },
       { src: asset('sakura_right.webp'), type: 'image' as const },
-      { src: asset(music.src), type: 'audio' as const },
     ],
     [],
   )

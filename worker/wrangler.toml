@@ -1,0 +1,12 @@
+name = "guestbook-proxy"
+main = "guestbook-proxy.js"
+compatibility_date = "2025-01-01"
+
+# Route produksi di zone walimahirmagentur.web.id (Workers Free Plan)
+routes = [
+  { pattern = "walimahirmagentur.web.id/api/guestbook*", zone_name = "walimahirmagentur.web.id" }
+]
+
+# Jangan menaruh URL Apps Script di file ini.
+# Tambahkan sebagai Secret di Cloudflare Dashboard (Variables and Secrets)
+# atau jalankan: npx wrangler secret put GUESTBOOK_URL

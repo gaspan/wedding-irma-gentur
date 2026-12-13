@@ -62,7 +62,7 @@ export default function App() {
           items={[hashtag.toUpperCase(), `IRMA ✦ GENTUR`, `SAKINAH MAWADDAH WARAHMAH`, `TERIMA KASIH`]}
         />
         <Gift />
-        <Wishes />
+        <Wishes enabled={open} />
         <Footer />
       </main>
 

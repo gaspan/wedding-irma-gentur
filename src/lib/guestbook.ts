@@ -1,8 +1,8 @@
 import type { GuestbookEntry, GuestbookInput, Kehadiran } from '../types'
 import { relativeTime } from './utils'
 
-export const GUESTBOOK_URL =
-  'https://script.google.com/macros/s/AKfycbwz4O7v0G-ZKpqaf8acsxai3hBD69m7ThJk8uDktSm8yP11CkVN538SSs8JCUne1g8P/exec'
+export const GUESTBOOK_ENDPOINT =
+  (import.meta.env.VITE_GUESTBOOK_ENDPOINT as string | undefined) || '/api/guestbook'
 
 const TIMEOUT_MS = 15000
 const VALID_KEHADIRAN: ReadonlySet<string> = new Set<Kehadiran>(['Hadir', 'Tidak Hadir', 'Ragu-ragu'])
@@ -70,11 +70,28 @@ export function formatGuestTime(ts: string) {
   return relativeTime(new Date(ms).toISOString())
 }
 
-export async function fetchGuestbook(): Promise<GuestbookEntry[]> {
+async function readErrorMessage(res: Response): Promise<string | null> {
+  try {
+    const json = (await res.json()) as { error?: unknown; message?: unknown }
+    const msg = json?.error ?? json?.message
+    return typeof msg === 'string' && msg.trim() ? msg.trim() : null
+  } catch {
+    return null
+  }
+}
+
+export async function fetchGuestbook(bypassBrowserCache = false): Promise<GuestbookEntry[]> {
   const { signal, done } = withTimeout()
   try {
-    const res = await fetch(GUESTBOOK_URL, { method: 'GET', signal, cache: 'no-store' })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const res = await fetch(GUESTBOOK_ENDPOINT, {
+      method: 'GET',
+      signal,
+      cache: bypassBrowserCache ? 'reload' : 'default',
+    })
+    if (!res.ok) {
+      const msg = await readErrorMessage(res)
+      throw new Error(msg || `HTTP ${res.status}`)
+    }
     const json: unknown = await res.json()
     const raw = Array.isArray(json)
       ? json
@@ -97,42 +114,6 @@ export function detectDevice() {
   return window.innerWidth < 768 ? 'Mobile' : 'Desktop'
 }
 
-async function getPublicIp() {
-  const c = new AbortController()
-  const t = window.setTimeout(() => c.abort(), 4000)
-  try {
-    const res = await fetch('https://api.ipify.org?format=json', { signal: c.signal })
-    if (!res.ok) return 'Unknown'
-    const json = (await res.json()) as { ip?: unknown }
-    const ip = String(json?.ip ?? '').trim()
-    return /^[0-9a-fA-F.:]{3,45}$/.test(ip) ? ip : 'Unknown'
-  } catch {
-    return 'Unknown'
-  } finally {
-    window.clearTimeout(t)
-  }
-}
-
-async function getLocation(ip: string) {
-  if (ip === 'Unknown') return 'Unknown'
-  const c = new AbortController()
-  const t = window.setTimeout(() => c.abort(), 5000)
-  try {
-    const res = await fetch(`https://ipapi.co/${ip}/json/`, { signal: c.signal })
-    if (!res.ok) return 'Unknown'
-    const json = (await res.json()) as { city?: unknown; region?: unknown; country_name?: unknown }
-    const city = String(json?.city ?? '').trim()
-    const region = String(json?.region ?? '').trim()
-    const country = String(json?.country_name ?? '').trim()
-    const parts = [city, region, country].filter(Boolean)
-    return parts.length ? parts.join(', ').slice(0, 100) : 'Unknown'
-  } catch {
-    return 'Unknown'
-  } finally {
-    window.clearTimeout(t)
-  }
-}
-
 export async function postGuestbook(input: GuestbookInput): Promise<GuestbookEntry> {
   if (input.website && input.website.trim().length > 0) {
     throw new Error('Permintaan ditolak oleh filter keamanan.')
@@ -143,59 +124,59 @@ export async function postGuestbook(input: GuestbookInput): Promise<GuestbookEnt
     throw new Error('validation')
   }
 
-  // Resolve all async data BEFORE building payload
-  const resolvedIp = input.ip ?? (await getPublicIp())
-  const resolvedUserAgent = clean(input.userAgent ?? navigator.userAgent ?? '', 300)
-  const resolvedDeviceInfo = clean(input.deviceInfo ?? detectDevice(), 40)
-  const resolvedLocation = clean(input.location ?? (await getLocation(resolvedIp)), 100)
-
   const payload = {
     nama,
     kehadiran: input.kehadiran as Kehadiran,
     ucapan,
-    ip: resolvedIp,
-    userAgent: resolvedUserAgent,
-    deviceInfo: resolvedDeviceInfo,
-    location: resolvedLocation,
+    website: '',
+    userAgent: clean(input.userAgent ?? navigator.userAgent ?? '', 300),
+    deviceInfo: clean(input.deviceInfo ?? detectDevice(), 40),
   }
 
   const { signal, done } = withTimeout()
   try {
-    // Google Apps Script does a 302 redirect from script.google.com →
-    // script.googleusercontent.com. When fetch follows this cross-origin
-    // redirect in default mode, the browser may strip the POST body
-    // (converting it to GET). Using redirect:'manual' lets us detect the
-    // redirect and re-send the POST body to the final URL ourselves.
-    const initial = await fetch(GUESTBOOK_URL, {
+    const res = await fetch(GUESTBOOK_ENDPOINT, {
       method: 'POST',
       signal,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      redirect: 'follow',
-      mode: 'no-cors',
     })
 
-    // With mode:'no-cors' the response is opaque (type 'opaque', status 0),
-    // so we cannot inspect status or body.  An opaque response means the
-    // request was sent successfully; network errors would throw instead.
-    if (initial.type === 'opaque') {
-      return { timestamp: new Date().toISOString(), ...payload }
+    if (!res.ok) {
+      const msg = await readErrorMessage(res)
+      if (res.status === 429) {
+        throw new Error(msg || 'Terlalu banyak percobaan. Tunggu sebentar sebelum mencoba lagi.')
+      }
+      throw new Error(msg || `HTTP ${res.status}`)
     }
 
-    // Fallback for environments that return a readable response
-    if (!initial.ok) throw new Error(`HTTP ${initial.status}`)
-    const text = await initial.text()
+    const text = await res.text()
+    let serverTimestamp = new Date().toISOString()
     if (text) {
       try {
-        const json = JSON.parse(text) as { status?: string; error?: string; message?: string }
+        const json = JSON.parse(text) as {
+          status?: string
+          error?: string
+          message?: string
+          timestamp?: string
+        }
         if (json && (json.error || json.status === 'error')) {
           throw new Error(json.error || json.message || 'Server menolak permintaan.')
+        }
+        if (typeof json?.timestamp === 'string' && json.timestamp) {
+          serverTimestamp = json.timestamp
         }
       } catch (e) {
         if (!(e instanceof SyntaxError)) throw e
       }
     }
-    return { timestamp: new Date().toISOString(), ...payload }
+
+    return {
+      timestamp: serverTimestamp,
+      nama,
+      kehadiran: payload.kehadiran,
+      ucapan,
+    }
   } finally {
     done()
   }
