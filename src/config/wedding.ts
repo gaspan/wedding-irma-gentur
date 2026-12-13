@@ -95,17 +95,17 @@ export const closingWords =
 export const story: { title: string; date: string; desc: string }[] = [
   {
     title: 'Perjumpaan', // [GANTI]
-    date: '2023', // [GANTI]
+    date: '2024', // [GANTI]
     desc: 'Pertama kali kami berkenalan melalui perantaraan kerabat, dan secara perlahan mulai saling mengenal karakter satu sama lain.',
   },
   {
     title: 'Ta’aruf',
-    date: '2024',
+    date: '2025',
     desc: 'Dengan penuh adab dan ridha keluarga, kami menjalani proses ta’aruf untuk saling memahami tujuan dan komitmen.',
   },
   {
     title: 'Khitbah',
-    date: '2025',
+    date: '2026',
     desc: 'Keluarga mempelai pria datang melamar untuk meminang dengan penuh keikhlasan dan restu doa dari kedua belah pihak.',
   },
   {
