@@ -35,7 +35,7 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
           <Grain opacity={0.06} />
           <Petals count={12} />
 
-          <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-7 py-14 text-center">
+          <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-6 py-8 text-center sm:px-7 sm:py-12">
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -49,7 +49,7 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 1, ease: EASE }}
-              className="mt-8 w-full max-w-[280px]"
+              className="mt-5 w-full max-w-[250px] sm:mt-8 sm:max-w-[280px]"
             >
               <div className="arch glass-strong relative overflow-hidden p-2.5">
                 {showPhoto ? (
@@ -57,10 +57,10 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
                     src={asset(coverPhoto)}
                     alt="Mempelai"
                     onError={() => setBroken(true)}
-                    className="arch h-[340px] w-full object-cover"
+                    className="arch h-[clamp(210px,34dvh,330px)] w-full object-cover"
                   />
                 ) : (
-                  <div className="arch flex h-[340px] w-full flex-col items-center justify-center bg-gradient-to-b from-cream-deep via-ivory to-sage-light/50 px-6">
+                  <div className="arch flex h-[clamp(210px,34dvh,330px)] w-full flex-col items-center justify-center bg-gradient-to-b from-cream-deep via-ivory to-sage-light/50 px-6">
                     <span className="font-display text-6xl font-light text-gold-deep">
                       {couple.bride.nickname[0]} <span className="font-script text-5xl text-sage-deep">&</span> {couple.groom.nickname[0]}
                     </span>
@@ -76,7 +76,7 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 1, ease: EASE }}
-              className="mt-8"
+              className="mt-5 sm:mt-8"
             >
               <h1 className="font-display text-5xl font-medium leading-[1.02] text-ink">
                 {couple.bride.nickname}
@@ -91,9 +91,9 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5 }}
-              className="mt-7 w-full"
+              className="mt-5 w-full sm:mt-7"
             >
-              <div className="glass rounded-[1.8rem] px-6 py-5">
+              <div className="glass rounded-[1.8rem] px-6 py-4 sm:py-5">
                 <p className="font-body text-[0.66rem] uppercase tracking-[0.34em] text-muted">
                   Kepada Yth. Bapak / Ibu / Saudara-i
                 </p>
@@ -105,7 +105,7 @@ export function Cover({ open, onOpen }: { open: boolean; onOpen: () => void }) {
               <button
                 onClick={ready ? onOpen : undefined}
                 disabled={!ready}
-                className="btn-fluid mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-ink px-10 py-4 font-body text-[0.82rem] font-semibold uppercase tracking-[0.22em] text-ivory shadow-[0_18px_40px_-16px_rgb(44_44_44/0.5)] hover:bg-sage-deep hover:shadow-[0_18px_44px_-14px_rgb(95_115_81/0.6)] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                className="btn-fluid mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-ink px-10 py-4 font-body text-[0.82rem] font-semibold uppercase tracking-[0.22em] text-ivory shadow-[0_18px_40px_-16px_rgb(44_44_44/0.5)] hover:bg-sage-deep hover:shadow-[0_18px_44px_-14px_rgb(95_115_81/0.6)] active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 sm:mt-6"
               >
                 {ready ? (
                   <>

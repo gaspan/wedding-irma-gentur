@@ -2,6 +2,19 @@ export function formatTime(t: string) {
   return `${t} WIB`
 }
 
+/** Menghitung waktu mulai (Date) & durasi (jam) acara dari jam WIB */
+export function eventSchedule(baseDate: Date, timeStart: string, timeEnd: string) {
+  const ymd = new Date(baseDate.getTime() + 7 * 3600_000).toISOString().slice(0, 10)
+  const norm = (t: string) => t.trim().padStart(5, '0')
+  const start = new Date(`${ymd}T${norm(timeStart)}:00+07:00`)
+  const end = new Date(`${ymd}T${norm(timeEnd)}:00+07:00`)
+  if (end <= start) end.setUTCDate(end.getUTCDate() + 1)
+  return {
+    start,
+    durationHours: Math.max(0.5, (end.getTime() - start.getTime()) / 3600_000),
+  }
+}
+
 /** Membuat file .ics untuk Save the Date */
 export function downloadIcs(opts: {
   title: string
@@ -9,8 +22,9 @@ export function downloadIcs(opts: {
   location: string
   start: Date
   durationHours?: number
+  filename?: string
 }) {
-  const { title, description, location, start, durationHours = 2 } = opts
+  const { title, description, location, start, durationHours = 2, filename = 'undangan-irma-gentur.ics' } = opts
   const end = new Date(start.getTime() + durationHours * 3600_000)
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
   const cleanIcs = (s: string) => s.replace(/[\r\n]+/g, ' ').trim()
@@ -32,11 +46,12 @@ export function downloadIcs(opts: {
   ].join('\r\n')
 
   const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = 'undangan-irma-gentur.ics'
+  a.href = url
+  a.download = filename
   a.click()
-  URL.revokeObjectURL(a.href)
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function googleCalendarUrl(opts: {

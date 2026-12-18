@@ -52,7 +52,7 @@ function Person({
 
 export function Couple() {
   return (
-    <Section id="mempelai" className="bg-ivory">
+    <Section id="mempelai">
       <SoftBloom />
       <Grain opacity={0.04} />
       <Reveal>
@@ -62,7 +62,7 @@ export function Couple() {
           desc="Dengan penuh syukur, kami memperkenalkan dua insan yang dipersatukan dalam ikatan suci."
         />
       </Reveal>
-      <div className="relative mt-14 flex flex-col items-stretch gap-8 sm:flex-row sm:gap-6">
+      <div className="relative mt-10 flex flex-col items-stretch gap-8 sm:flex-row sm:gap-6">
         <Person
           name={couple.bride.name}
           order={couple.bride.order}

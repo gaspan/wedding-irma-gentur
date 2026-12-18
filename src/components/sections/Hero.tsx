@@ -8,7 +8,7 @@ const EASE = [0.22, 1, 0.36, 1] as const
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-ivory px-6 pb-24 pt-16 sm:pt-24">
+    <section className="relative overflow-hidden px-6 pb-20 pt-14 sm:pb-24 sm:pt-20">
       <SoftBloom />
       <Grain opacity={0.05} />
 
@@ -52,10 +52,14 @@ export function Hero() {
             </p>
           )}
 
-          <div className="mt-12 flex flex-col items-center gap-2 text-muted">
+          <button
+            type="button"
+            onClick={() => document.getElementById('ayat')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="mx-auto mt-12 flex cursor-pointer flex-col items-center gap-2 text-muted transition-colors hover:text-ink"
+          >
             <span className="font-body text-[0.62rem] font-semibold uppercase tracking-[0.4em]">Gulir ke bawah</span>
             <span className="block h-9 w-px animate-pulse bg-gradient-to-b from-gold-deep to-transparent" />
-          </div>
+          </button>
         </motion.div>
       </div>
     </section>

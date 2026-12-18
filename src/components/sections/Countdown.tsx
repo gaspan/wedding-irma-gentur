@@ -28,7 +28,7 @@ export function Countdown() {
   })
 
   return (
-    <Section className="bg-ivory">
+    <Section>
       <SoftBloom />
       <Grain opacity={0.04} />
       <Reveal className="relative text-center">

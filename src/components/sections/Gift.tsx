@@ -54,7 +54,7 @@ export function Gift() {
   }
 
   return (
-    <Section id="gift" className="bg-cream-deep/50">
+    <Section id="gift" className="bg-cream-deep/45">
       <SoftBloom />
       <Grain opacity={0.04} />
       <Reveal>

@@ -1,13 +1,20 @@
 import { useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 
 export function SoftBloom({ className = '' }: { className?: string }) {
   return (
-    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-      <div className="absolute -top-24 left-1/2 h-96 w-[42rem] max-w-[120vw] -translate-x-1/2 rounded-full bg-gradient-to-b from-champagne/60 via-cream-deep/40 to-transparent blur-3xl" />
-      <div className="absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-sage-light/40 blur-3xl" />
-      <div className="absolute -bottom-32 -right-24 h-80 w-80 rounded-full bg-gold-light/30 blur-3xl" />
-    </div>
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 ${className}`}
+      style={{
+        backgroundImage: [
+          'radial-gradient(ellipse 65% 45% at 50% 24%, color-mix(in srgb, var(--color-champagne) 48%, transparent) 0%, transparent 72%)',
+          'radial-gradient(circle at 8% 82%, color-mix(in srgb, var(--color-sage-light) 38%, transparent) 0%, transparent 52%)',
+          'radial-gradient(circle at 92% 82%, color-mix(in srgb, var(--color-gold-light) 28%, transparent) 0%, transparent 52%)',
+        ].join(', '),
+      }}
+    />
   )
 }
 
@@ -41,11 +48,11 @@ export function Ticker({ items, className = '' }: { items: string[]; className?:
 
 export function OrganicDivider({ flip = false }: { flip?: boolean }) {
   return (
-    <div aria-hidden className="relative bg-ivory">
+    <div aria-hidden className="relative bg-transparent">
       <svg
         viewBox="0 0 1440 70"
         preserveAspectRatio="none"
-        className={`block h-10 w-full text-cream-deep sm:h-14 ${flip ? 'rotate-180' : ''}`}
+        className={`block h-7 w-full text-cream-deep/45 sm:h-11 ${flip ? 'rotate-180' : ''}`}
       >
         <path
           d="M0 0h1440v18C1180 58 620 68 0 22V0z"
@@ -87,14 +94,14 @@ export function Petals({ count = 14, className = '' }: { count?: number; classNa
 }
 
 export function Toast({ message }: { message: string | null }) {
-  return (
+  const node = (
     <AnimatePresence>
       {message && (
         <motion.div
           initial={{ opacity: 0, y: 24, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.97 }}
-          className="fixed bottom-24 left-1/2 z-[80] -translate-x-1/2"
+          className="fixed bottom-[calc(4.35rem+max(0.9rem,env(safe-area-inset-bottom)))] left-1/2 z-[80] -translate-x-1/2"
         >
           <div className="glass-strong flex items-center gap-2.5 rounded-full px-5 py-3 font-body text-[0.82rem] font-medium text-ink">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sage-deep text-white">
@@ -108,4 +115,7 @@ export function Toast({ message }: { message: string | null }) {
       )}
     </AnimatePresence>
   )
+
+  if (typeof document === 'undefined') return node
+  return createPortal(node, document.body)
 }

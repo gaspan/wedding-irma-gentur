@@ -4,7 +4,7 @@ import { Reveal, Section } from '../ui'
 
 export function QuranVerse() {
   return (
-    <Section className="bg-cream-deep/50">
+    <Section id="ayat" className="bg-cream-deep/45">
       <Grain opacity={0.04} />
       <Reveal className="relative mx-auto max-w-xl text-center">
         <p dir="rtl" lang="ar" className="font-arabic text-[1.9rem] leading-[2.2] text-ink/90 sm:text-[2.1rem]">

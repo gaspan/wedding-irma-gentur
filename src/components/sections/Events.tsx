@@ -1,18 +1,20 @@
 import { events, mainDate } from '../../config/wedding'
 import type { EventDetail } from '../../types'
-import { googleCalendarUrl } from '../../lib/utils'
+import { downloadIcs, eventSchedule, googleCalendarUrl } from '../../lib/utils'
 import { MosqueIllustration } from '../illustrations'
 import { Grain } from '../ui/Effects'
 import { Reveal, Section, SectionTitle } from '../ui'
 
 function EventCard({ ev, delay }: { ev: EventDetail; delay: number }) {
-  const gcal = googleCalendarUrl({
+  const { start, durationHours } = eventSchedule(mainDate, ev.timeStart, ev.timeEnd)
+  const calOpts = {
     title: `${ev.label} — Irma & Gentur`,
     description: `${ev.label} pernikahan Irma & Gentur di ${ev.venue}`,
     location: ev.address,
-    start: mainDate,
-    durationHours: 2,
-  })
+    start,
+    durationHours,
+  }
+  const gcal = googleCalendarUrl(calOpts)
 
   return (
     <Reveal delay={delay} className="h-full">
@@ -39,14 +41,23 @@ function EventCard({ ev, delay }: { ev: EventDetail; delay: number }) {
             >
               Buka di Google Maps
             </a>
-            <a
-              href={gcal}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-fluid inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white/70 px-6 py-3 font-body text-[0.74rem] font-semibold uppercase tracking-[0.14em] text-ink hover:border-ink/40 active:scale-[0.98]"
-            >
-              Tambah ke Kalender
-            </a>
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href={gcal}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-fluid inline-flex items-center justify-center rounded-full border border-ink/15 bg-white/75 px-3 py-2.5 font-body text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink hover:border-ink/40 active:scale-[0.98]"
+              >
+                Google Calendar
+              </a>
+              <button
+                type="button"
+                onClick={() => downloadIcs({ ...calOpts, filename: `${ev.key}-irma-gentur.ics` })}
+                className="btn-fluid inline-flex cursor-pointer items-center justify-center rounded-full border border-ink/15 bg-white/75 px-3 py-2.5 font-body text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink hover:border-ink/40 active:scale-[0.98]"
+              >
+                Kalender (.ics)
+              </button>
+            </div>
           </div>
         </div>
         <div className="px-4 pb-4">
@@ -67,7 +78,7 @@ function EventCard({ ev, delay }: { ev: EventDetail; delay: number }) {
 
 export function Events() {
   return (
-    <Section id="acara" containerClass="max-w-3xl" className="bg-cream-deep/50">
+    <Section id="acara" containerClass="max-w-3xl" className="bg-cream-deep/45">
       <Grain opacity={0.04} />
       <Reveal>
         <SectionTitle

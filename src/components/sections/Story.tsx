@@ -4,7 +4,7 @@ import { Reveal, Section, SectionTitle } from '../ui'
 
 export function Story() {
   return (
-    <Section id="momen" className="bg-cream-deep/50">
+    <Section id="momen" className="bg-cream-deep/45">
       <Grain opacity={0.04} />
       <Reveal>
         <SectionTitle

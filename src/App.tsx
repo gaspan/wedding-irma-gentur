@@ -6,6 +6,8 @@ import { asset } from './lib/utils'
 import { MusicToggle, NavBar } from './components/ui/Nav'
 import { OrganicDivider, Ticker } from './components/ui/Effects'
 import { Cover } from './components/sections/Cover'
+import { SakuraTrees } from './components/ui/SakuraTrees'
+import { FallingSakuraPetals } from './components/ui/FallingSakuraPetals'
 import { OpeningCinematic } from './components/sections/OpeningCinematic'
 import { Hero } from './components/sections/Hero'
 import { QuranVerse } from './components/sections/QuranVerse'
@@ -46,8 +48,14 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <Cover open={open} onOpen={handleOpen} />
       <OpeningCinematic active={cinematic} onDone={handleCinematicDone} />
+      
+      {/* Sakura Trees Animation */}
+      <SakuraTrees show={open} />
 
-      <main aria-hidden={!open} className="bg-ivory text-ink">
+      {/* Falling Sakura Petals */}
+      <FallingSakuraPetals count={16} show={open} />
+
+      <main aria-hidden={!open} className="relative z-10 text-ink">
         <Hero />
         <Ticker items={[`IRMA & GENTUR`, `3 JUNI 2027`, `WALIMATUL ‘URS`, `UNDANGAN PERNIKAHAN`]} />
         <QuranVerse />

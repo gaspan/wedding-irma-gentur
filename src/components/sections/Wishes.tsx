@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { motion } from 'framer-motion'
 import { useWishes } from '../../hooks/useWishes'
 import { useGuestName } from '../../hooks/useGuestName'
@@ -52,6 +52,18 @@ export function Wishes({ enabled = true }: { enabled?: boolean }) {
   const [toast, setToast] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const toastTimer = useRef(0)
+
+  const summary = useMemo(() => {
+    let hadir = 0
+    let ragu = 0
+    let tidakHadir = 0
+    for (const w of wishes) {
+      if (w.kehadiran === 'Hadir') hadir++
+      else if (w.kehadiran === 'Ragu-ragu') ragu++
+      else if (w.kehadiran === 'Tidak Hadir') tidakHadir++
+    }
+    return { hadir, ragu, tidakHadir }
+  }, [wishes])
 
   useEffect(() => {
     if (!enabled || shouldLoad) return
@@ -107,7 +119,7 @@ export function Wishes({ enabled = true }: { enabled?: boolean }) {
     'w-full rounded-2xl border border-ink/12 bg-white/85 px-4 py-3 font-body text-[0.9rem] text-ink outline-none transition placeholder:text-muted/60 focus:border-sage-deep/50 focus:ring-4 focus:ring-sage-light/40'
 
   return (
-    <Section id="ucapan" className="bg-ivory">
+    <Section id="ucapan">
       <div ref={sectionRef}>
       <Grain opacity={0.04} />
       <Reveal>
@@ -186,7 +198,7 @@ export function Wishes({ enabled = true }: { enabled?: boolean }) {
           </p>
 
           {(formError || error) && (
-            <p className="mt-3 text-center font-body text-[0.78rem] text-red-500">{formError ?? error}</p>
+            <p className="mt-3 text-center font-body text-[0.78rem] text-red-700">{formError ?? error}</p>
           )}
 
           <button
@@ -214,7 +226,7 @@ export function Wishes({ enabled = true }: { enabled?: boolean }) {
           <Skeleton />
         ) : error && wishes.length === 0 ? (
           <div className="text-center">
-            <p className="font-body text-[0.86rem] text-red-500">{error}</p>
+            <p className="font-body text-[0.86rem] text-red-700">{error}</p>
             <button
               onClick={reload}
               className="btn-fluid mt-4 rounded-full border border-ink/15 px-7 py-2.5 font-body text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-ink hover:bg-ink hover:text-ivory"
@@ -228,9 +240,26 @@ export function Wishes({ enabled = true }: { enabled?: boolean }) {
           </p>
         ) : (
           <>
-            <p className="mb-5 text-center font-body text-[0.7rem] font-bold uppercase tracking-[0.3em] text-muted">
-              {wishes.length} Ucapan Masuk
-            </p>
+            <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
+              <span className="rounded-full border border-ink/10 bg-white/75 px-3.5 py-1 font-body text-[0.68rem] font-bold uppercase tracking-[0.2em] text-muted">
+                {wishes.length} Ucapan
+              </span>
+              {summary.hadir > 0 && (
+                <span className="rounded-full border border-sage-deep/25 bg-sage-deep/10 px-3 py-1 font-body text-[0.68rem] font-semibold text-sage-deep">
+                  {summary.hadir} Hadir
+                </span>
+              )}
+              {summary.ragu > 0 && (
+                <span className="rounded-full border border-gold/30 bg-gold/15 px-3 py-1 font-body text-[0.68rem] font-semibold text-gold-deep">
+                  {summary.ragu} Ragu-ragu
+                </span>
+              )}
+              {summary.tidakHadir > 0 && (
+                <span className="rounded-full border border-ink/10 bg-ink/5 px-3 py-1 font-body text-[0.68rem] font-semibold text-muted">
+                  {summary.tidakHadir} Berhalangan
+                </span>
+              )}
+            </div>
             <div className="space-y-3.5">
               {wishes.slice(0, visible).map((w, i) => (
                 <motion.div

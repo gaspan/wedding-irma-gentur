@@ -38,7 +38,7 @@ export function Section({
   containerClass?: string
 }) {
   return (
-    <section id={id} className={cn('relative overflow-hidden px-6 py-24 sm:px-8 sm:py-36', className)}>
+    <section id={id} className={cn('relative overflow-hidden px-6 py-16 sm:px-8 sm:py-24', className)}>
       <div className={cn('mx-auto w-full max-w-2xl', containerClass)}>{children}</div>
     </section>
   )
@@ -69,7 +69,7 @@ export function SectionTitle({
       <h2 className="font-display text-4xl font-medium leading-tight text-ink sm:text-5xl text-balance">
         {title}
       </h2>
-      <div className="mx-auto mt-6 flex items-center justify-center gap-3 text-gold" aria-hidden>
+      <div className="mx-auto mt-5 flex items-center justify-center gap-3 text-gold" aria-hidden>
         <span className="h-px w-12 bg-gradient-to-r from-transparent to-gold/70" />
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
           <path d="M12 2c1 4 4 6 8 7-4 1-7 3-8 7-1-4-4-6-8-7 4-1 7-3 8-7z" opacity="0.9" />
@@ -77,7 +77,7 @@ export function SectionTitle({
         <span className="h-px w-12 bg-gradient-to-l from-transparent to-gold/70" />
       </div>
       {desc && (
-        <p className="mx-auto mt-6 max-w-md font-body text-[0.92rem] font-light leading-relaxed tracking-wide text-muted">
+        <p className="mx-auto mt-5 max-w-md font-body text-[0.92rem] font-normal leading-relaxed tracking-wide text-muted">
           {desc}
         </p>
       )}

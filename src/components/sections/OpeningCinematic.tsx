@@ -22,7 +22,14 @@ export function OpeningCinematic({ active, onDone }: { active: boolean; onDone: 
     if (!active) return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const t = window.setTimeout(onDone, reduced ? 700 : DURATION * 1000)
-    return () => window.clearTimeout(t)
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onDone()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('keydown', onKeyDown)
+    }
   }, [active, onDone])
 
   return (
@@ -38,6 +45,7 @@ export function OpeningCinematic({ active, onDone }: { active: boolean; onDone: 
           transition={{ duration: 0.45 }}
           onClick={onDone}
           role="dialog"
+          aria-modal="true"
           aria-label="Animasi pembuka undangan"
         >
           {/* ===== KAMERA: dolly maju ===== */}
@@ -161,13 +169,20 @@ export function OpeningCinematic({ active, onDone }: { active: boolean; onDone: 
           </div>
 
           {/* progress + lewati */}
-          <motion.div className="absolute bottom-[10vh] left-1/2 w-40 -translate-x-1/2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
+          <motion.div className="absolute bottom-[10vh] left-1/2 w-40 -translate-x-1/2 text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
             <div className="h-[2px] overflow-hidden rounded-full bg-[#fdfbf7]/40">
               <motion.div className="h-full origin-left bg-gradient-to-r from-gold-light via-gold to-gold-light" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: DURATION - 0.4, ease: 'linear' }} />
             </div>
-            <p className="mt-3 text-center font-body text-[0.6rem] uppercase tracking-[0.3em] text-[#fdfbf7]/80">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onDone()
+              }}
+              className="mt-3 cursor-pointer rounded-full px-3 py-1 font-body text-[0.6rem] uppercase tracking-[0.3em] text-[#fdfbf7]/85 transition-colors hover:text-white"
+            >
               Ketuk untuk lewati
-            </p>
+            </button>
           </motion.div>
 
           {/* copyright */}

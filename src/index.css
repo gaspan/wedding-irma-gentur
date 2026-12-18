@@ -6,7 +6,7 @@
   --color-cream-deep: #f4ecdd;
   --color-sand: #ece1cb;
   --color-ink: #2c2c2c;
-  --color-muted: #8a8378;
+  --color-muted: #6e675d;
   --color-gold: #b89a5a;
   --color-gold-light: #d9c49a;
   --color-gold-bright: #c9a86a;
@@ -56,6 +56,27 @@
   100% { transform: translate3d(20px, -105vh, 0); opacity: 0; }
 }
 
+@keyframes sakura-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg) scaleX(1);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--petal-opacity, 0.5);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift, 24px) * 0.55), 48vh, 0) rotate(var(--rot-mid, 140deg)) scaleX(0.76);
+    opacity: var(--petal-opacity, 0.5);
+  }
+  85% {
+    opacity: var(--petal-opacity, 0.5);
+  }
+  100% {
+    transform: translate3d(var(--drift, 24px), 112vh, 0) rotate(var(--rot-end, 280deg)) scaleX(0.92);
+    opacity: 0;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -102,19 +123,19 @@
 }
 
 @utility glass {
-  background: color-mix(in srgb, #ffffff 62%, transparent);
+  background: color-mix(in srgb, #ffffff 70%, transparent);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
   border: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
-  box-shadow: 0 20px 50px -24px rgb(44 44 44 / 0.18);
+  box-shadow: 0 20px 50px -24px rgb(44 44 44 / 0.16);
 }
 
 @utility glass-strong {
-  background: color-mix(in srgb, #ffffff 82%, transparent);
+  background: color-mix(in srgb, #ffffff 88%, transparent);
   backdrop-filter: blur(24px) saturate(1.3);
   -webkit-backdrop-filter: blur(24px) saturate(1.3);
   border: 1px solid color-mix(in srgb, var(--color-gold) 28%, transparent);
-  box-shadow: 0 24px 60px -24px rgb(140 115 64 / 0.28);
+  box-shadow: 0 24px 60px -24px rgb(140 115 64 / 0.25);
 }
 
 @utility arch {
@@ -155,6 +176,10 @@
 
 @utility animate-rise-soft {
   animation: rise-soft 11s linear infinite;
+}
+
+@utility animate-sakura-fall {
+  animation: sakura-fall linear infinite;
 }
 
 section.nav-jump > * {
